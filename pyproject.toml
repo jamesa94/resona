@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "resona"
+dynamic = ["version"]
+description = "Self-supervised audio representation learning toolkit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Jamesa" }]
+dependencies = [
+    "torch>=2.0",
+    "numpy>=1.23",
+]
+
+[tool.hatch.version]
+path = "src/resona/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/resona"]
