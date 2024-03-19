@@ -1,0 +1,19 @@
+# Ruff configuration for resona.
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "B008",  # function calls in argument defaults (used for nn.Module defaults)
+    "SIM117",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B011"]
+"examples/*" = ["E402"]
+"benchmarks/*" = ["E402"]
+
+[lint.isort]
+known-first-party = ["resona"]
