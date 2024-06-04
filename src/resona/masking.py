@@ -3,7 +3,9 @@
 The workhorse is :func:`random_masking`, which implements the per-sample
 shuffle/restore trick popularised by MAE: draw uniform noise, ``argsort`` it to
 get a random permutation, keep the first ``1 - mask_ratio`` tokens and remember
-``ids_restore`` so the decoder can scatter mask tokens back into place.
+``ids_restore`` so the decoder can scatter mask tokens back into place. The
+structured variant masks whole frequency/time strips instead, which tends to
+produce harder, more acoustically meaningful reconstruction targets.
 """
 
 from __future__ import annotations
@@ -69,3 +71,46 @@ def restore_tokens(kept: Tensor, mask_token: Tensor, ids_restore: Tensor) -> Ten
     pad = mask_token.expand(b, n - len_keep, -1)
     x = torch.cat([kept, pad], dim=1)
     return torch.gather(x, 1, ids_restore.unsqueeze(-1).expand(-1, -1, kept.shape[2]))
+
+
+def structured_masking(
+    x: Tensor,
+    grid: tuple[int, int],
+    *,
+    time_ratio: float = 0.0,
+    freq_ratio: float = 0.0,
+    generator: torch.Generator | None = None,
+) -> MaskResult:
+    """Mask whole time columns and/or frequency rows of the patch grid.
+
+    The two ratios are applied independently and combined, mirroring the 2-D
+    masking used in AudioMAE. Tokens are assumed to be in freq-major order.
+    """
+    gf, gt = grid
+    b, n, _ = x.shape
+    if n != gf * gt:
+        raise ValueError(f"token count {n} does not match grid {grid}")
+
+    keep_grid = torch.ones(b, gf, gt, device=x.device)
+    if freq_ratio > 0.0:
+        n_mask = round(gf * freq_ratio)
+        idx = torch.argsort(torch.rand(b, gf, device=x.device, generator=generator), dim=1)
+        for i in range(b):
+            keep_grid[i, idx[i, :n_mask], :] = 0
+    if time_ratio > 0.0:
+        n_mask = round(gt * time_ratio)
+        idx = torch.argsort(torch.rand(b, gt, device=x.device, generator=generator), dim=1)
+        for i in range(b):
+            keep_grid[i, :, idx[i, :n_mask]] = 0
+
+    keep_flat = keep_grid.reshape(b, n)
+    mask = 1.0 - keep_flat
+
+    # Sort so kept tokens come first; gather them into a ragged-free tensor by
+    # using the minimum kept count across the batch (keeps shapes static).
+    order = torch.argsort(mask, dim=1, stable=True)
+    ids_restore = torch.argsort(order, dim=1)
+    len_keep = int(keep_flat.sum(dim=1).min().item())
+    ids_keep = order[:, :len_keep]
+    kept = torch.gather(x, 1, ids_keep.unsqueeze(-1).expand(-1, -1, x.shape[2]))
+    return MaskResult(kept, mask, ids_restore)
