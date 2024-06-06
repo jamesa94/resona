@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from resona.masking import random_masking, restore_tokens
+from resona.masking import random_masking, restore_tokens, structured_masking
 
 
 def test_random_masking_keep_count():
@@ -38,3 +38,11 @@ def test_random_masking_is_reproducible():
     r1 = random_masking(x, 0.5, generator=g1)
     r2 = random_masking(x, 0.5, generator=g2)
     assert torch.equal(r1.mask, r2.mask)
+
+
+def test_structured_masking_shapes():
+    x = torch.randn(3, 24, 8)
+    result = structured_masking(x, (4, 6), time_ratio=0.5, freq_ratio=0.25)
+    assert result.mask.shape == (3, 24)
+    assert result.kept.shape[0] == 3
+    assert result.kept.shape[2] == 8
