@@ -4,8 +4,8 @@ __pycache__/
 *$py.class
 
 # Distribution / packaging
-build/
-dist/
+/build/
+/dist/
 *.egg-info/
 .eggs/
 
@@ -22,12 +22,12 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Checkpoints & data
+# Checkpoints & data (repo-root only, so src/resona/data stays tracked)
 *.pt
 *.ckpt
 *.npy
-data/
-runs/
+/data/
+/runs/
 wandb/
 
 # Editor / OS
