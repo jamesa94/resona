@@ -13,6 +13,7 @@ import torch
 from torch import Tensor, nn
 
 from .frontend.mel import LogMelSpectrogram
+from .nn.shape import match_spec_shape
 from .nn.transformer import AudioTransformer
 from .train.checkpoint import load_checkpoint
 from .utils.pooling import mean_max_pool
@@ -50,12 +51,7 @@ class Embedder(nn.Module):
         spec = self.frontend(waveform)
         if spec.dim() == 3:
             spec = spec.unsqueeze(1)
-        # Crop/pad the time axis so the patch grid matches the encoder.
-        target_t = self.encoder.spec_shape[1]
-        if spec.shape[-1] > target_t:
-            spec = spec[..., :target_t]
-        elif spec.shape[-1] < target_t:
-            spec = torch.nn.functional.pad(spec, (0, target_t - spec.shape[-1]))
+        spec = match_spec_shape(spec, self.encoder.spec_shape)
         tokens = self.encoder(spec)
         return self._pool(tokens)
 
