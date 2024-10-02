@@ -1,0 +1,25 @@
+# Small masked-spectrogram config for quick CPU experiments.
+mode: mae
+seed: 42
+
+frontend:
+  sample_rate: 16000
+  n_fft: 1024
+  hop_length: 160
+  n_mels: 64
+
+model:
+  spec_shape: [64, 96]
+  patch_size: [16, 16]
+  embed_dim: 192
+  depth: 6
+  num_heads: 3
+  mask_ratio: 0.75
+
+optim:
+  lr: 0.00015
+  weight_decay: 0.05
+  warmup_steps: 50
+  total_steps: 1000
+  epochs: 5
+  batch_size: 16
