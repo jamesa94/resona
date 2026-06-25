@@ -6,6 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+- Contrastive objective (`ContrastiveModel`) with the NT-Xent loss.
+- Spectrogram augmentations: SpecAugment, mixup, random resize crop, noise.
+- `Trainer` with warmup-cosine scheduling and gradient clipping.
+- `resona pretrain` / `resona info` CLI.
+
+### Changed
+- Positional embeddings switched to fixed 2-D sin-cos.
+
 ## [0.1.0]
 
 ### Added
@@ -14,5 +25,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `AudioTransformer` encoder and the `MaskedSpectrogramModel` objective.
 - Synthetic dataset, project scaffolding, CI and tests.
 
-[Unreleased]: https://github.com/jamesa94/resona/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jamesa94/resona/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jamesa94/resona/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jamesa94/resona/releases/tag/v0.1.0
