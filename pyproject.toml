@@ -15,8 +15,28 @@ dependencies = [
     "numpy>=1.23",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+resona = "resona.cli:main"
+
 [tool.hatch.version]
 path = "src/resona/_version.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/resona"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["resona"]
+branch = true
