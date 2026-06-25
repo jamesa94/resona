@@ -5,17 +5,38 @@ build-backend = "hatchling.build"
 [project]
 name = "resona"
 dynamic = ["version"]
-description = "Self-supervised audio representation learning toolkit"
+description = "Self-supervised audio representation learning toolkit (masked-spectrogram & contrastive pretraining)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Jamesa" }]
+keywords = [
+    "audio",
+    "self-supervised-learning",
+    "representation-learning",
+    "spectrogram",
+    "contrastive-learning",
+    "pytorch",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "torch>=2.0",
     "numpy>=1.23",
 ]
 
 [project.optional-dependencies]
+audio = ["soundfile>=0.12", "librosa>=0.10"]
+yaml = ["pyyaml>=6.0"]
 dev = [
     "pytest>=7.4",
     "pytest-cov>=4.1",
@@ -23,6 +44,12 @@ dev = [
     "mypy>=1.8",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/jamesa94/resona"
+Repository = "https://github.com/jamesa94/resona"
+Issues = "https://github.com/jamesa94/resona/issues"
+Changelog = "https://github.com/jamesa94/resona/blob/main/CHANGELOG.md"
 
 [project.scripts]
 resona = "resona.cli:main"
@@ -40,3 +67,6 @@ addopts = "-ra"
 [tool.coverage.run]
 source = ["resona"]
 branch = true
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:", "raise NotImplementedError"]
