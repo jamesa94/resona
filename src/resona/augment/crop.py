@@ -14,7 +14,7 @@ from torch import Tensor, nn
 
 
 class RandomResizeCrop(nn.Module):
-    """Scale-and-crop augmentation operating on ``(F, T)`` spectrograms."""
+    """Scale-and-crop augmentation operating on ``(..., F, T)`` spectrograms."""
 
     def __init__(
         self,
@@ -30,16 +30,19 @@ class RandomResizeCrop(nn.Module):
         return low + (high - low) * float(torch.rand(1).item())
 
     def forward(self, spec: Tensor) -> Tensor:
-        squeeze_batch = spec.dim() == 2
-        if squeeze_batch:
-            spec = spec.unsqueeze(0)
-        x = spec.unsqueeze(1)  # (B, 1, F, T)
-        _, _, f, t = x.shape
+        if spec.dim() < 2:
+            raise ValueError("RandomResizeCrop expects at least 2 dims (..., F, T)")
+        f, t = spec.shape[-2], spec.shape[-1]
+        leading = spec.shape[:-2]
+        # Collapse every leading dim into the batch axis so a single
+        # ``interpolate`` call handles waveforms, specs and (B, 1, F, T) tensors.
+        x = spec.reshape(-1, 1, f, t)
 
         new_f = max(1, round(f * self._rand(*self.freq_scale)))
         new_t = max(1, round(t * self._rand(*self.time_scale)))
         resized = F.interpolate(x, size=(new_f, new_t), mode="bilinear", align_corners=False)
 
+        # Pad if the resized canvas is smaller, then crop a random F x T window.
         pad_f = max(0, f - new_f)
         pad_t = max(0, t - new_t)
         resized = F.pad(resized, (0, pad_t, 0, pad_f), mode="replicate")
@@ -47,5 +50,4 @@ class RandomResizeCrop(nn.Module):
         off_t = int(torch.randint(0, resized.shape[-1] - t + 1, (1,)).item())
         out = resized[..., off_f : off_f + f, off_t : off_t + t]
 
-        out = out.squeeze(1)
-        return out.squeeze(0) if squeeze_batch else out
+        return out.reshape(*leading, f, t)
